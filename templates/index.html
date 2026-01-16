@@ -1,0 +1,583 @@
+{% extends "base.html" %}
+
+{% block title %}TnC Helper - Training & Coordination Assistant{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        text-align: center;
+        padding: 2.5rem 0 3rem;
+    }
+    
+    .hero-section h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--slate-800);
+        margin-bottom: 0.75rem;
+    }
+    
+    .hero-section h1 i {
+        color: var(--slate-700);
+    }
+    
+    .hero-section p {
+        font-size: 1.1rem;
+        color: var(--slate-500);
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    /* Feature Grid */
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    @media (max-width: 992px) {
+        .features-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    
+    .feature-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--slate-200);
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-xl);
+        border-color: transparent;
+    }
+    
+    .feature-header {
+        padding: 1.25rem 1.5rem;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 0.875rem;
+    }
+    
+    .feature-header.plagiarism {
+        background: var(--gradient-primary);
+    }
+    
+    .feature-header.call-company {
+        background: var(--gradient-primary);
+    }
+    
+    .feature-header.analyze-call {
+        background: var(--gradient-primary);
+    }
+    
+    .feature-header.database {
+        background: var(--gradient-primary);
+    }
+    
+    .feature-header i {
+        font-size: 1.75rem;
+        opacity: 0.9;
+    }
+    
+    .feature-header h3 {
+        margin: 0;
+        font-size: 1.125rem;
+        font-weight: 600;
+    }
+    
+    .feature-body {
+        padding: 1.5rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .feature-body > p {
+        color: var(--slate-500);
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+        line-height: 1.6;
+    }
+    
+    .feature-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-decoration: none;
+        transition: all 0.2s;
+        border: none;
+        cursor: pointer;
+        width: 100%;
+    }
+    
+    .feature-btn.primary {
+        background: var(--gradient-primary);
+        color: white;
+    }
+    
+    .feature-btn.info {
+        background: var(--gradient-primary);
+        color: white;
+    }
+    
+    .feature-btn.warning {
+        background: var(--gradient-primary);
+        color: white;
+    }
+    
+    .feature-btn.success {
+        background: var(--gradient-primary);
+        color: white;
+    }
+    
+    .feature-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        color: white;
+    }
+    
+    /* Upload Zone in Feature Card */
+    .mini-upload-zone {
+        border: 2px dashed var(--slate-300);
+        border-radius: var(--radius-md);
+        padding: 1.25rem;
+        text-align: center;
+        background: var(--slate-50);
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-bottom: 1rem;
+    }
+    
+    .mini-upload-zone:hover,
+    .mini-upload-zone.dragover {
+        border-color: var(--slate-500);
+        background: var(--slate-100);
+    }
+    
+    .mini-upload-zone i {
+        font-size: 1.75rem;
+        color: var(--slate-600);
+        margin-bottom: 0.5rem;
+    }
+    
+    .mini-upload-zone p {
+        margin: 0;
+        font-size: 0.875rem;
+        color: var(--slate-500);
+    }
+    
+    .mini-upload-zone .file-hint {
+        font-size: 0.75rem;
+        color: var(--slate-400);
+        margin-top: 0.25rem;
+    }
+    
+    .selected-files-mini {
+        max-height: 100px;
+        overflow-y: auto;
+        margin-bottom: 1rem;
+    }
+    
+    .selected-files-mini .file-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        background: var(--slate-100);
+        border-radius: var(--radius-sm);
+        margin-bottom: 0.5rem;
+        font-size: 0.8rem;
+        color: var(--slate-700);
+        font-weight: 500;
+    }
+    
+    .selected-files-mini .file-item i {
+        color: var(--slate-600);
+    }
+    
+    /* Feature highlights/bullets */
+    .feature-highlights {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 1rem 0;
+        flex: 1;
+    }
+    
+    .feature-highlights li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        padding: 0.4rem 0;
+        font-size: 0.85rem;
+        color: var(--slate-600);
+    }
+    
+    .feature-highlights li i {
+        color: var(--slate-600);
+        margin-top: 2px;
+        font-size: 0.75rem;
+    }
+    
+    /* Bottom Info Section */
+    .info-section {
+        background: white;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-md);
+        padding: 2rem;
+        margin-top: 2rem;
+        border: 1px solid var(--slate-200);
+    }
+    
+    .info-section h4 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--slate-700);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .info-section h4 i {
+        color: var(--slate-700);
+    }
+    
+    .selling-points {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    @media (max-width: 768px) {
+        .selling-points {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+    
+    .selling-point {
+        text-align: center;
+        padding: 1.25rem 0.75rem;
+        background: var(--slate-50);
+        border-radius: var(--radius-md);
+        transition: all 0.2s;
+    }
+    
+    .selling-point:hover {
+        background: var(--primary-50);
+        transform: translateY(-2px);
+    }
+    
+    .selling-point i {
+        font-size: 2rem;
+        margin-bottom: 0.75rem;
+        display: block;
+    }
+    
+    .selling-point.formats i { color: var(--slate-700); }
+    .selling-point.detection i { color: var(--slate-700); }
+    .selling-point.ai i { color: var(--slate-700); }
+    .selling-point.secure i { color: var(--slate-700); }
+    
+    .selling-point h6 {
+        font-weight: 600;
+        color: var(--slate-700);
+        margin-bottom: 0.25rem;
+        font-size: 0.875rem;
+    }
+    
+    .selling-point p {
+        font-size: 0.75rem;
+        color: var(--slate-500);
+        margin: 0;
+    }
+    
+    .how-it-works {
+        border-top: 1px solid var(--slate-200);
+        padding-top: 1.5rem;
+    }
+    
+    .how-it-works ol {
+        padding-left: 1.25rem;
+        margin: 0;
+    }
+    
+    .how-it-works li {
+        padding: 0.35rem 0;
+        color: var(--slate-600);
+        font-size: 0.875rem;
+    }
+    
+    .note-box {
+        background: var(--slate-100);
+        border-left: 4px solid var(--slate-700);
+        padding: 1rem;
+        border-radius: 0 var(--radius-md) var(--radius-md) 0;
+        margin-top: 1rem;
+    }
+    
+    .note-box p {
+        margin: 0;
+        font-size: 0.85rem;
+        color: var(--slate-600);
+    }
+    
+    .note-box strong {
+        color: var(--slate-800);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 1200px;">
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <h1><i class="bi bi-mortarboard me-2"></i>TnC Helper</h1>
+        <p>Your all-in-one Training & Coordination Assistant for managing HR contacts, generating scripts, and improving call performance.</p>
+    </div>
+    
+    <!-- Features Grid -->
+    <div class="features-grid">
+        <!-- Feature 1: Plagiarism Detection -->
+        <div class="feature-card">
+            <div class="feature-header plagiarism">
+                <i class="bi bi-shield-check"></i>
+                <h3>Plagiarism Detection</h3>
+            </div>
+            <div class="feature-body">
+                <p>Upload Excel/CSV files to detect duplicate HR contacts across submissions. Identifies matching phone numbers, emails, and names.</p>
+                
+                <form id="uploadForm" action="{{ url_for('upload_files') }}" method="POST" enctype="multipart/form-data">
+                    <div class="mini-upload-zone" id="dropZone">
+                        <i class="bi bi-cloud-arrow-up"></i>
+                        <p>Drop files or click to browse</p>
+                        <p class="file-hint">{{ min_files }}-{{ max_files }} files ({{ allowed_extensions | join(', ') | upper }})</p>
+                        <input type="file" name="files[]" id="fileInput" multiple accept=".csv,.xlsx,.xls" class="d-none">
+                    </div>
+                    
+                    <div class="selected-files-mini" id="selectedFilesMini" style="display: none;"></div>
+                    
+                    <button type="submit" class="feature-btn primary" id="submitBtn" disabled>
+                        <i class="bi bi-search"></i> Check for Plagiarism
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Feature 2: Call Company -->
+        <div class="feature-card">
+            <div class="feature-header call-company">
+                <i class="bi bi-telephone-outbound"></i>
+                <h3>Call Company</h3>
+            </div>
+            <div class="feature-body">
+                <p>Generate personalized calling scripts for HR outreach. AI creates professional scripts with company-specific details.</p>
+                
+                <ul class="feature-highlights">
+                    <li><i class="bi bi-check-circle-fill"></i> Personalized greetings with HR names</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Company-specific talking points</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Professional objection handling</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Follow-up email templates</li>
+                </ul>
+                
+                <a href="{{ url_for('call_company') }}" class="feature-btn info">
+                    <i class="bi bi-telephone"></i> Generate Script
+                </a>
+            </div>
+        </div>
+        
+        <!-- Feature 3: Analyze Call -->
+        <div class="feature-card">
+            <div class="feature-header analyze-call">
+                <i class="bi bi-graph-up-arrow"></i>
+                <h3>Analyze Call Recording</h3>
+            </div>
+            <div class="feature-body">
+                <p>Upload call recordings to get AI-powered feedback. Identifies what went well and areas for improvement.</p>
+                
+                <ul class="feature-highlights">
+                    <li><i class="bi bi-check-circle-fill"></i> Speaker diarization (Caller vs HR)</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Skills assessment & ratings</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Actionable improvement tips</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Full transcript with timestamps</li>
+                </ul>
+                
+                <a href="{{ url_for('analyze_call') }}" class="feature-btn warning">
+                    <i class="bi bi-mic"></i> Analyze Recording
+                </a>
+            </div>
+        </div>
+        
+        <!-- Feature 4: Database -->
+        <div class="feature-card">
+            <div class="feature-header database">
+                <i class="bi bi-database"></i>
+                <h3>HR Database</h3>
+            </div>
+            <div class="feature-body">
+                <p>Browse and manage all stored HR contacts in one place. Search, filter, and access contact details instantly.</p>
+                
+                <ul class="feature-highlights">
+                    <li><i class="bi bi-check-circle-fill"></i> All contacts in one view</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Search by company or HR name</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Quick access to contact info</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Export capabilities</li>
+                </ul>
+                
+                <a href="{{ url_for('view_database') }}" class="feature-btn success">
+                    <i class="bi bi-table"></i> View Database
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bottom Info Section -->
+    <div class="info-section">
+        <h4><i class="bi bi-stars"></i> Why TnC Helper?</h4>
+        
+        <div class="selling-points">
+            <div class="selling-point formats">
+                <i class="bi bi-file-earmark-excel"></i>
+                <h6>Multiple Formats</h6>
+                <p>CSV, XLS, XLSX support</p>
+            </div>
+            <div class="selling-point detection">
+                <i class="bi bi-shield-check"></i>
+                <h6>Smart Detection</h6>
+                <p>Phone, email & name matching</p>
+            </div>
+            <div class="selling-point ai">
+                <i class="bi bi-robot"></i>
+                <h6>AI-Powered</h6>
+                <p>GPT-4o & AssemblyAI</p>
+            </div>
+            <div class="selling-point secure">
+                <i class="bi bi-lock"></i>
+                <h6>Secure Storage</h6>
+                <p>Supabase cloud database</p>
+            </div>
+        </div>
+        
+        <div class="how-it-works">
+            <h4><i class="bi bi-info-circle"></i> How Plagiarism Detection Works</h4>
+            <ol>
+                <li>Upload 2-10 Excel/CSV files containing HR contact information</li>
+                <li>The system extracts HR details (name, email, phone) from each file</li>
+                <li>It compares contacts across different files to find matches</li>
+                <li>Plagiarism is flagged when the same HR contact appears in multiple submissions</li>
+                <li>AI generates a detailed analysis report with recommendations</li>
+            </ol>
+            
+            <div class="note-box">
+                <p><strong><i class="bi bi-lightbulb me-1"></i>Note:</strong> Having companies from the same city is NOT considered plagiarism. Only matching phone numbers, emails, and HR names indicate potential copying.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const selectedFilesMini = document.getElementById('selectedFilesMini');
+    const submitBtn = document.getElementById('submitBtn');
+    const uploadForm = document.getElementById('uploadForm');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+    const loadingText = document.getElementById('loadingText');
+    
+    const MIN_FILES = {{ min_files }};
+    const MAX_FILES = {{ max_files }};
+    const ALLOWED_EXTENSIONS = {{ allowed_extensions | tojson }};
+    
+    // Drag and drop handlers
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, preventDefaults, false);
+    });
+    
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+    
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+    });
+    
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+    });
+    
+    dropZone.addEventListener('drop', handleDrop, false);
+    dropZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', handleFiles);
+    
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        handleFileList(files);
+    }
+    
+    function handleFiles(e) {
+        handleFileList(e.target.files);
+    }
+    
+    function handleFileList(files) {
+        selectedFilesMini.innerHTML = '';
+        let validCount = 0;
+        
+        Array.from(files).forEach((file) => {
+            const ext = file.name.split('.').pop().toLowerCase();
+            const isValid = ALLOWED_EXTENSIONS.includes(ext);
+            
+            if (isValid) {
+                validCount++;
+                const div = document.createElement('div');
+                div.className = 'file-item';
+                div.innerHTML = `<i class="bi bi-file-earmark-check"></i> ${file.name}`;
+                selectedFilesMini.appendChild(div);
+            }
+        });
+        
+        selectedFilesMini.style.display = validCount > 0 ? 'block' : 'none';
+        
+        // Enable/disable submit button
+        if (validCount >= MIN_FILES && validCount <= MAX_FILES) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = `<i class="bi bi-search"></i> Check ${validCount} Files`;
+        } else if (validCount > 0 && validCount < MIN_FILES) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i class="bi bi-exclamation-triangle"></i> Need ${MIN_FILES}+ files`;
+        } else if (validCount > MAX_FILES) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i class="bi bi-exclamation-triangle"></i> Max ${MAX_FILES} files`;
+        } else {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i class="bi bi-search"></i> Check for Plagiarism`;
+        }
+    }
+    
+    // Form submission
+    uploadForm.addEventListener('submit', function(e) {
+        loadingSpinner.classList.add('show');
+        loadingText.textContent = 'Uploading and analyzing files...';
+        
+        setTimeout(() => loadingText.textContent = 'Processing Excel files...', 2000);
+        setTimeout(() => loadingText.textContent = 'Detecting plagiarism...', 4000);
+        setTimeout(() => loadingText.textContent = 'Generating AI analysis...', 6000);
+    });
+</script>
+{% endblock %}

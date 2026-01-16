@@ -1,0 +1,838 @@
+{% extends "base.html" %}
+
+{% block title %}Call Company - TnC Helper{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+    
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+    
+    .page-header h1 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--slate-700);
+        margin: 0;
+    }
+    
+    .page-header h1 i {
+        color: var(--slate-700);
+    }
+    
+    .header-stats {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    
+    .total-badge {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 0.5rem 1.25rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .btn-back {
+        background: var(--slate-800);
+        color: white;
+        padding: 0.625rem 1.25rem;
+        border-radius: var(--radius-md);
+        font-weight: 500;
+        font-size: 0.875rem;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .btn-back:hover {
+        background: var(--slate-900);
+        color: white;
+    }
+    
+    /* Selected Company Card */
+    .selected-card {
+        background: var(--gradient-primary);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        color: white;
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .selected-card h4 {
+        margin: 0 0 1rem 0;
+        font-size: 1rem;
+        opacity: 0.9;
+    }
+    
+    .selected-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .selected-details h3 {
+        margin: 0;
+        font-size: 1.5rem;
+    }
+    
+    .selected-details p {
+        margin: 0.25rem 0 0 0;
+        opacity: 0.8;
+    }
+    
+    .btn-generate {
+        background: white;
+        color: var(--slate-800);
+        padding: 0.75rem 2rem;
+        border-radius: 50px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .btn-generate:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    
+    .btn-clear {
+        background: rgba(255,255,255,0.2);
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: var(--radius-md);
+        border: 1px solid rgba(255,255,255,0.3);
+        cursor: pointer;
+        margin-left: 1rem;
+    }
+    
+    .btn-clear:hover {
+        background: rgba(255,255,255,0.3);
+    }
+    
+    /* Table Card */
+    .table-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+        border: 1px solid var(--slate-200);
+    }
+    
+    .table-wrapper {
+        overflow-x: auto;
+    }
+    
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 900px;
+    }
+    
+    .data-table th {
+        text-align: left;
+        padding: 1rem 1.25rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--slate-500);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        background: var(--slate-50);
+        border-bottom: 2px solid var(--slate-200);
+        white-space: nowrap;
+    }
+    
+    .data-table td {
+        padding: 0.875rem 1.25rem;
+        border-bottom: 1px solid var(--slate-100);
+        font-size: 0.875rem;
+        color: var(--slate-700);
+        max-width: 200px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    
+    .data-table tr:hover {
+        background: var(--slate-50);
+    }
+    
+    .data-table tr.selected-row {
+        background: var(--slate-100);
+    }
+    
+    .data-table tr:last-child td {
+        border-bottom: none;
+    }
+    
+    .company-name {
+        font-weight: 600;
+        color: var(--slate-800);
+    }
+    
+    .hr-name {
+        font-weight: 500;
+        color: var(--slate-700);
+    }
+    
+    .location-badge {
+        display: inline-block;
+        padding: 0.25rem 0.5rem;
+        background: var(--slate-100);
+        color: var(--slate-700);
+        border-radius: var(--radius-sm);
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+    
+    .btn-select {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 0.375rem 1rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .btn-select:hover {
+        transform: scale(1.05);
+    }
+    
+    .btn-select.selected {
+        background: var(--slate-900);
+    }
+    
+    /* Search Bar */
+    .search-bar {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--slate-100);
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+    
+    .search-input {
+        flex: 1;
+        padding: 0.625rem 1rem;
+        border: 1px solid var(--slate-200);
+        border-radius: var(--radius-md);
+        font-size: 0.875rem;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+    
+    .search-input:focus {
+        border-color: var(--slate-500);
+        box-shadow: 0 0 0 3px var(--slate-100);
+    }
+    
+    .search-input::placeholder {
+        color: var(--slate-400);
+    }
+    
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--slate-500);
+    }
+    
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        color: var(--slate-300);
+    }
+    
+    .empty-state h3 {
+        font-size: 1.125rem;
+        font-weight: 500;
+        color: var(--slate-700);
+        margin-bottom: 0.5rem;
+    }
+    
+    /* Script Result Card */
+    .script-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        margin-top: 2rem;
+        overflow: hidden;
+        border: 1px solid var(--slate-200);
+    }
+    
+    .script-header {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 1.25rem 1.5rem;
+    }
+    
+    .script-header h3 {
+        margin: 0;
+        font-size: 1.125rem;
+    }
+    
+    .script-body {
+        padding: 1.5rem;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .info-box {
+        background: var(--slate-50);
+        padding: 1rem;
+        border-radius: var(--radius-md);
+    }
+    
+    .info-box h6 {
+        margin: 0 0 0.5rem 0;
+        font-size: 0.75rem;
+        color: var(--slate-500);
+        text-transform: uppercase;
+    }
+    
+    .info-box p {
+        margin: 0;
+        font-weight: 500;
+        color: var(--slate-800);
+    }
+    
+    .talking-points {
+        margin-bottom: 1.5rem;
+    }
+    
+    .talking-points h5 {
+        margin: 0 0 0.75rem 0;
+        font-size: 0.9375rem;
+        color: var(--slate-700);
+    }
+    
+    .talking-points ul {
+        margin: 0;
+        padding-left: 1.25rem;
+    }
+    
+    .talking-points li {
+        margin-bottom: 0.5rem;
+        color: var(--slate-700);
+    }
+    
+    .script-content {
+        background: var(--slate-50);
+        padding: 1.5rem;
+        border-radius: var(--radius-md);
+        white-space: pre-wrap;
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+        line-height: 1.8;
+        color: var(--slate-700);
+        font-size: 0.9375rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .btn-copy {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 0.75rem 2rem;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .btn-copy:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+    
+    /* Important Data Card */
+    .data-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        margin-top: 2rem;
+        overflow: hidden;
+        border: 1px solid var(--slate-200);
+    }
+    
+    .data-header {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 1rem 1.5rem;
+    }
+    
+    .data-header h3 {
+        margin: 0;
+        font-size: 1.125rem;
+    }
+    
+    .data-body {
+        padding: 1.5rem;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .stat-box {
+        text-align: center;
+        padding: 1rem;
+        background: var(--slate-50);
+        border-radius: var(--radius-md);
+    }
+    
+    .stat-box h6 {
+        margin: 0 0 0.5rem 0;
+        font-size: 0.75rem;
+        color: var(--slate-500);
+        text-transform: uppercase;
+    }
+    
+    .stat-box .value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--slate-800);
+    }
+    
+    .badge-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .badge-item {
+        background: var(--slate-700);
+        color: white;
+        padding: 0.375rem 0.75rem;
+        border-radius: 50px;
+        font-size: 0.8125rem;
+    }
+    
+    .badge-item.secondary {
+        background: var(--slate-500);
+    }
+    
+    /* Loading Overlay */
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+    
+    .loading-overlay.show {
+        display: flex;
+    }
+    
+    .loading-content {
+        text-align: center;
+        color: white;
+    }
+    
+    .loading-content .spinner-border {
+        width: 3rem;
+        height: 3rem;
+        margin-bottom: 1rem;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+        
+        .selected-info {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1><i class="bi bi-telephone-outbound me-2"></i>Call Company</h1>
+        <div class="header-stats">
+            <span class="total-badge">{{ total_count }} Companies</span>
+            <a href="/" class="btn-back">
+                <i class="bi bi-arrow-left me-1"></i>Back to Home
+            </a>
+        </div>
+    </div>
+    
+    <!-- Selected Company Card -->
+    <div class="selected-card" id="selectedCard" style="display: none;">
+        <h4><i class="bi bi-check-circle me-2"></i>Selected Company</h4>
+        <div class="selected-info">
+            <div class="selected-details">
+                <h3 id="selectedCompanyName">-</h3>
+                <p><span id="selectedHrName">-</span> | <span id="selectedLocation">-</span></p>
+            </div>
+            <div>
+                <button class="btn-generate" id="generateBtn">
+                    <i class="bi bi-magic me-2"></i>Generate Calling Script
+                </button>
+                <button class="btn-clear" id="clearBtn">
+                    <i class="bi bi-x-lg me-1"></i>Clear
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Companies Table -->
+    <div class="table-card">
+        {% if records and records|length > 0 %}
+        <div class="search-bar">
+            <input type="text" class="search-input" id="searchInput" placeholder="Search by company, HR name, location, email, or phone...">
+            <span style="color: var(--gray-500); font-size: 0.875rem;" id="resultCount">
+                All {{ total_count }} companies
+            </span>
+        </div>
+        <div class="table-wrapper">
+            <table class="data-table" id="dataTable">
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Location</th>
+                        <th>HR Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th style="text-align: center;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr data-id="{{ record.id }}" 
+                        data-company="{{ record.company_name or '' }}"
+                        data-hr="{{ record.hr_name or '' }}"
+                        data-location="{{ record.location or '' }}"
+                        data-email="{{ record.email or '' }}"
+                        data-phone="{{ record.phone or '' }}">
+                        <td><span class="company-name">{{ record.company_name or '-' }}</span></td>
+                        <td>
+                            {% if record.location %}
+                            <span class="location-badge">{{ record.location }}</span>
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td><span class="hr-name">{{ record.hr_name or '-' }}</span></td>
+                        <td>{{ record.email or '-' }}</td>
+                        <td>{{ record.phone or '-' }}</td>
+                        <td style="text-align: center;">
+                            <button class="btn-select" onclick="selectCompany(this)">
+                                <i class="bi bi-cursor me-1"></i>Select
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-database-slash"></i>
+            <h3>No Companies in Database</h3>
+            <p>Upload and analyze HR files first, then save entries to the database.</p>
+            <a href="/" class="btn-back">
+                <i class="bi bi-upload me-1"></i>Analyze Files
+            </a>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Script Result -->
+    <div id="scriptResult" style="display: none;">
+        <div class="script-card">
+            <div class="script-header">
+                <h3><i class="bi bi-file-text me-2"></i>Personalized Calling Script</h3>
+            </div>
+            <div class="script-body">
+                <div class="info-grid">
+                    <div class="info-box">
+                        <h6>Company</h6>
+                        <p id="scriptCompanyName">-</p>
+                    </div>
+                    <div class="info-box">
+                        <h6>HR Contact</h6>
+                        <p id="scriptHrName">-</p>
+                    </div>
+                    <div class="info-box">
+                        <h6>Location</h6>
+                        <p id="scriptLocation">-</p>
+                    </div>
+                    <div class="info-box">
+                        <h6>College</h6>
+                        <p id="scriptCollegeName">-</p>
+                    </div>
+                </div>
+                
+                <div class="talking-points">
+                    <h5><i class="bi bi-chat-dots me-2"></i>Key Talking Points</h5>
+                    <ul id="talkingPoints"></ul>
+                </div>
+                
+                <h5 style="margin-bottom: 0.75rem;"><i class="bi bi-journal-text me-2"></i>Calling Script</h5>
+                <div class="script-content" id="scriptContent"></div>
+                
+                <div style="text-align: center;">
+                    <button class="btn-copy" id="copyBtn">
+                        <i class="bi bi-clipboard me-2"></i>Copy Script to Clipboard
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Important Data -->
+        <div class="data-card">
+            <div class="data-header">
+                <h3><i class="bi bi-info-circle me-2"></i>Important Data to Remember</h3>
+            </div>
+            <div class="data-body">
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <h6>Average Package</h6>
+                        <div class="value" id="avgPackage">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <h6>Highest Package</h6>
+                        <div class="value" id="highestPackage">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <h6>Expected Package</h6>
+                        <div class="value" id="expectedPackage">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <h6>Min Stipend</h6>
+                        <div class="value" id="minStipend">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <h6>Placement Rate</h6>
+                        <div class="value" id="placementRate">-</div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 1rem;">
+                    <h6 style="margin-bottom: 0.5rem; color: var(--gray-500); font-size: 0.75rem; text-transform: uppercase;">Available Branches</h6>
+                    <div class="badge-list" id="branchesList"></div>
+                </div>
+                
+                <div>
+                    <h6 style="margin-bottom: 0.5rem; color: var(--gray-500); font-size: 0.75rem; text-transform: uppercase;">Notable Recruiters</h6>
+                    <div class="badge-list" id="recruitersList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-content">
+        <div class="spinner-border text-light"></div>
+        <h4>Generating personalized script...</h4>
+        <p>Using AI to create the perfect pitch</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const totalCount = {{ total_count }};
+    let selectedCompanyId = null;
+    let selectedRow = null;
+    
+    // Search functionality (works with any character)
+    document.getElementById('searchInput')?.addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll('#dataTable tbody tr');
+        let visibleCount = 0;
+        
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            const isVisible = text.includes(searchTerm);
+            row.style.display = isVisible ? '' : 'none';
+            if (isVisible) visibleCount++;
+        });
+        
+        // Update count display
+        const countEl = document.getElementById('resultCount');
+        if (searchTerm) {
+            countEl.textContent = `${visibleCount} of ${totalCount} companies`;
+        } else {
+            countEl.textContent = `All ${totalCount} companies`;
+        }
+    });
+    
+    // Select a company
+    function selectCompany(btn) {
+        const row = btn.closest('tr');
+        const id = row.dataset.id;
+        const company = row.dataset.company;
+        const hr = row.dataset.hr;
+        const location = row.dataset.location;
+        
+        // Update selected state
+        selectedCompanyId = id;
+        
+        // Update UI
+        if (selectedRow) {
+            selectedRow.classList.remove('selected-row');
+            selectedRow.querySelector('.btn-select').classList.remove('selected');
+            selectedRow.querySelector('.btn-select').innerHTML = '<i class="bi bi-cursor me-1"></i>Select';
+        }
+        
+        selectedRow = row;
+        row.classList.add('selected-row');
+        btn.classList.add('selected');
+        btn.innerHTML = '<i class="bi bi-check-lg me-1"></i>Selected';
+        
+        // Show selected card
+        document.getElementById('selectedCard').style.display = 'block';
+        document.getElementById('selectedCompanyName').textContent = company || 'Unknown Company';
+        document.getElementById('selectedHrName').textContent = hr || 'No HR Name';
+        document.getElementById('selectedLocation').textContent = location || 'No Location';
+        
+        // Scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    // Clear selection
+    document.getElementById('clearBtn')?.addEventListener('click', function() {
+        if (selectedRow) {
+            selectedRow.classList.remove('selected-row');
+            selectedRow.querySelector('.btn-select').classList.remove('selected');
+            selectedRow.querySelector('.btn-select').innerHTML = '<i class="bi bi-cursor me-1"></i>Select';
+        }
+        
+        selectedCompanyId = null;
+        selectedRow = null;
+        document.getElementById('selectedCard').style.display = 'none';
+        document.getElementById('scriptResult').style.display = 'none';
+    });
+    
+    // Generate script
+    document.getElementById('generateBtn')?.addEventListener('click', async function() {
+        if (!selectedCompanyId) return;
+        
+        document.getElementById('loadingOverlay').classList.add('show');
+        
+        try {
+            const response = await fetch('/api/generate-script', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ company_id: selectedCompanyId })
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                displayScript(result.data);
+            } else {
+                alert('Error generating script: ' + result.error);
+            }
+        } catch (error) {
+            alert('Error: ' + error.message);
+        } finally {
+            document.getElementById('loadingOverlay').classList.remove('show');
+        }
+    });
+    
+    // Display the generated script
+    function displayScript(data) {
+        // Company & College info (with proper formatting from backend)
+        document.getElementById('scriptCompanyName').textContent = data.company_info?.name || '-';
+        const hrName = data.company_info?.hr_name || '-';
+        const salutation = data.company_info?.salutation || '';
+        document.getElementById('scriptHrName').textContent = salutation ? `${salutation} ${hrName}` : hrName;
+        document.getElementById('scriptLocation').textContent = data.company_info?.location || '-';
+        document.getElementById('scriptCollegeName').textContent = data.college_info?.name || 'CCET';
+        
+        // Talking points
+        const talkingPointsList = document.getElementById('talkingPoints');
+        talkingPointsList.innerHTML = (data.talking_points || []).map(point => 
+            `<li>${escapeHtml(point)}</li>`
+        ).join('');
+        
+        // Script content
+        document.getElementById('scriptContent').textContent = data.script || '';
+        
+        // Important data
+        const importantData = data.important_data || {};
+        document.getElementById('avgPackage').textContent = importantData.average_package || '-';
+        document.getElementById('highestPackage').textContent = importantData.highest_package || '-';
+        document.getElementById('expectedPackage').textContent = importantData.expected_package || '-';
+        document.getElementById('minStipend').textContent = importantData.minimum_stipend || '-';
+        document.getElementById('placementRate').textContent = importantData.placement_percentage || '-';
+        
+        // Branches
+        const branchesList = document.getElementById('branchesList');
+        branchesList.innerHTML = (importantData.branches || []).map(branch => 
+            `<span class="badge-item">${escapeHtml(branch)}</span>`
+        ).join('');
+        
+        // Recruiters
+        const recruitersList = document.getElementById('recruitersList');
+        recruitersList.innerHTML = (importantData.notable_recruiters || []).map(recruiter => 
+            `<span class="badge-item secondary">${escapeHtml(recruiter)}</span>`
+        ).join('');
+        
+        // Show result
+        document.getElementById('scriptResult').style.display = 'block';
+        
+        // Scroll to script
+        document.getElementById('scriptResult').scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    // Copy script to clipboard
+    document.getElementById('copyBtn')?.addEventListener('click', function() {
+        const scriptText = document.getElementById('scriptContent').textContent;
+        navigator.clipboard.writeText(scriptText).then(() => {
+            const btn = this;
+            btn.innerHTML = '<i class="bi bi-check-lg me-2"></i>Copied!';
+            setTimeout(() => {
+                btn.innerHTML = '<i class="bi bi-clipboard me-2"></i>Copy Script to Clipboard';
+            }, 2000);
+        });
+    });
+    
+    // Helper function to escape HTML
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+</script>
+{% endblock %}

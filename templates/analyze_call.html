@@ -1,0 +1,1133 @@
+{% extends "base.html" %}
+
+{% block title %}Analyze Call Recording - TnC Helper{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+    
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+    
+    .page-header h1 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--slate-700);
+        margin: 0;
+    }
+    
+    .page-header h1 i {
+        color: var(--slate-700);
+    }
+
+    .btn-back {
+        background: var(--slate-800);
+        color: white;
+        padding: 0.625rem 1.25rem;
+        border-radius: var(--radius-md);
+        font-weight: 500;
+        font-size: 0.875rem;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .btn-back:hover {
+        background: var(--slate-900);
+        color: white;
+    }
+    
+    /* Upload Section */
+    .upload-section {
+        background: white;
+        border-radius: var(--radius-lg);
+        padding: 2rem;
+        box-shadow: var(--shadow-md);
+        margin-bottom: 2rem;
+        border: 1px solid var(--slate-200);
+    }
+    
+    .upload-section h3 {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--slate-700);
+        margin-bottom: 1.5rem;
+    }
+    
+    .upload-zone {
+        border: 2px dashed var(--slate-300);
+        border-radius: var(--radius-lg);
+        padding: 3rem 2rem;
+        text-align: center;
+        transition: all 0.3s;
+        cursor: pointer;
+        background: var(--slate-50);
+    }
+    
+    .upload-zone:hover,
+    .upload-zone.dragover {
+        border-color: var(--slate-500);
+        background: var(--slate-100);
+    }
+    
+    .upload-zone i {
+        font-size: 3rem;
+        color: var(--slate-400);
+        margin-bottom: 1rem;
+    }
+    
+    .upload-zone p {
+        color: var(--slate-500);
+        margin: 0;
+    }
+    
+    .upload-zone .file-types {
+        font-size: 0.75rem;
+        color: var(--slate-400);
+        margin-top: 0.5rem;
+    }
+    
+    .selected-file {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem;
+        background: var(--slate-100);
+        border-radius: var(--radius-md);
+        margin-top: 1rem;
+    }
+    
+    .selected-file i {
+        font-size: 1.5rem;
+        color: var(--slate-600);
+    }
+    
+    .selected-file .file-info {
+        flex: 1;
+    }
+    
+    .selected-file .file-name {
+        font-weight: 600;
+        color: var(--slate-700);
+    }
+    
+    .selected-file .file-size {
+        font-size: 0.75rem;
+        color: var(--slate-500);
+    }
+    
+    .selected-file .remove-file {
+        background: none;
+        border: none;
+        color: var(--danger-500);
+        cursor: pointer;
+        font-size: 1.25rem;
+    }
+    
+    .context-input {
+        margin-top: 1.5rem;
+    }
+    
+    .context-input label {
+        display: block;
+        font-weight: 500;
+        color: var(--slate-700);
+        margin-bottom: 0.5rem;
+    }
+    
+    .context-input textarea {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid var(--slate-200);
+        border-radius: var(--radius-md);
+        font-size: 0.875rem;
+        resize: vertical;
+    }
+    
+    .context-input textarea:focus {
+        outline: none;
+        border-color: var(--slate-500);
+        box-shadow: 0 0 0 3px var(--slate-100);
+    }
+    
+    .context-input .hint {
+        font-size: 0.75rem;
+        color: var(--slate-400);
+        margin-top: 0.25rem;
+    }
+    
+    .analyze-btn {
+        background: var(--gradient-primary);
+        color: white;
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        width: 100%;
+        margin-top: 1.5rem;
+        transition: all 0.3s;
+    }
+    
+    .analyze-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .analyze-btn:disabled {
+        background: var(--slate-300);
+        cursor: not-allowed;
+        transform: none;
+    }
+    
+    /* Loading State */
+    .loading-section {
+        display: none;
+        text-align: center;
+        padding: 3rem;
+    }
+    
+    .loading-section.active {
+        display: block;
+    }
+    
+    .spinner {
+        width: 60px;
+        height: 60px;
+        border: 4px solid var(--slate-200);
+        border-top-color: var(--slate-700);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 1.5rem;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    .loading-section h4 {
+        color: var(--slate-700);
+        margin-bottom: 0.5rem;
+    }
+    
+    .loading-section p {
+        color: var(--slate-500);
+        font-size: 0.875rem;
+    }
+    
+    .loading-steps {
+        text-align: left;
+        max-width: 300px;
+        margin: 1.5rem auto 0;
+    }
+    
+    .loading-step {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.5rem 0;
+        color: var(--slate-400);
+    }
+    
+    .loading-step.active {
+        color: var(--slate-700);
+        font-weight: 500;
+    }
+    
+    .loading-step.done {
+        color: var(--slate-600);
+    }
+    
+    .loading-step i {
+        width: 20px;
+    }
+    
+    /* Results Section */
+    .results-section {
+        display: none;
+    }
+    
+    .results-section.active {
+        display: block;
+    }
+    
+    /* Overall Rating Card */
+    .rating-card {
+        background: var(--gradient-primary);
+        border-radius: var(--radius-lg);
+        padding: 2rem;
+        color: white;
+        text-align: center;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-lg);
+    }
+    
+    .rating-card h4 {
+        margin: 0 0 1rem 0;
+        font-size: 1rem;
+        opacity: 0.8;
+    }
+    
+    .rating-score {
+        font-size: 4rem;
+        font-weight: 700;
+        line-height: 1;
+    }
+    
+    .rating-score span {
+        font-size: 1.5rem;
+        opacity: 0.7;
+    }
+    
+    .rating-label {
+        font-size: 1.25rem;
+        margin-top: 0.5rem;
+    }
+    
+    .outcome-badge {
+        display: inline-block;
+        background: rgba(255,255,255,0.2);
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        margin-top: 1rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    
+    /* Analysis Cards */
+    .analysis-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .analysis-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-md);
+        border: 1px solid var(--slate-200);
+    }
+    
+    .analysis-card h5 {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--slate-700);
+        margin: 0 0 1rem 0;
+    }
+    
+    .analysis-card h5 i {
+        color: var(--slate-700);
+    }
+    
+    .analysis-card ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .analysis-card li {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--slate-100);
+        color: var(--slate-700);
+        font-size: 0.875rem;
+    }
+    
+    .analysis-card li:last-child {
+        border-bottom: none;
+    }
+    
+    .analysis-card li i {
+        margin-right: 0.5rem;
+    }
+    
+    .analysis-card .success-item i {
+        color: var(--slate-600);
+    }
+    
+    .analysis-card .improvement-item {
+        padding: 1rem 0;
+    }
+    
+    .improvement-item .issue {
+        color: var(--slate-700);
+        font-weight: 500;
+        margin-bottom: 0.25rem;
+    }
+    
+    .improvement-item .suggestion {
+        color: var(--slate-600);
+        padding-left: 1.25rem;
+    }
+    
+    .improvement-item .example {
+        color: var(--slate-500);
+        font-style: italic;
+        padding-left: 1.25rem;
+        margin-top: 0.25rem;
+        font-size: 0.8125rem;
+    }
+    
+    /* Skills Assessment */
+    .skills-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-md);
+        margin-bottom: 2rem;
+        border: 1px solid var(--slate-200);
+    }
+    
+    .skills-card h5 {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--slate-700);
+        margin: 0 0 1.5rem 0;
+    }
+    
+    .skills-card h5 i {
+        color: var(--slate-700);
+    }
+    
+    .skills-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .skill-item {
+        text-align: center;
+    }
+    
+    .skill-item .skill-name {
+        font-size: 0.875rem;
+        color: var(--slate-600);
+        margin-bottom: 0.5rem;
+    }
+    
+    .skill-meter {
+        height: 8px;
+        background: var(--slate-200);
+        border-radius: 4px;
+        overflow: hidden;
+        margin-bottom: 0.25rem;
+    }
+    
+    .skill-meter .fill {
+        height: 100%;
+        border-radius: 4px;
+        transition: width 0.5s ease;
+    }
+    
+    .skill-meter .fill.excellent { background: var(--slate-800); }
+    .skill-meter .fill.good { background: var(--slate-600); }
+    .skill-meter .fill.fair { background: var(--slate-500); }
+    .skill-meter .fill.poor { background: var(--slate-400); }
+    
+    .skill-item .skill-score {
+        font-size: 0.75rem;
+        color: var(--slate-500);
+    }
+    
+    /* Transcript Section */
+    .transcript-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-md);
+        margin-bottom: 2rem;
+        border: 1px solid var(--slate-200);
+    }
+    
+    .transcript-card h5 {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--slate-700);
+        margin: 0 0 1rem 0;
+        cursor: pointer;
+    }
+    
+    .transcript-card h5 i {
+        color: var(--slate-700);
+    }
+    
+    .transcript-card h5 .toggle-icon {
+        margin-left: auto;
+        color: var(--slate-400);
+    }
+    
+    .transcript-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.5s ease;
+    }
+    
+    .transcript-content.expanded {
+        max-height: 5000px;
+        overflow-y: auto;
+    }
+    
+    .transcript-line {
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.5rem;
+        border-radius: var(--radius-md);
+        font-size: 0.875rem;
+    }
+    
+    .transcript-line.speaker-a {
+        background: var(--slate-100);
+        border-left: 3px solid var(--slate-600);
+    }
+    
+    .transcript-line.speaker-b {
+        background: var(--slate-50);
+        border-left: 3px solid var(--slate-400);
+    }
+    
+    .transcript-line .speaker {
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+    
+    .speaker-a .speaker { color: var(--slate-700); }
+    .speaker-b .speaker { color: var(--slate-500); }
+    
+    /* Summary Card */
+    .summary-card {
+        background: var(--slate-50);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        border-left: 4px solid var(--slate-700);
+        margin-bottom: 2rem;
+    }
+    
+    .summary-card h5 {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--slate-700);
+        margin: 0 0 1rem 0;
+    }
+    
+    .summary-card h5 i {
+        color: var(--slate-700);
+    }
+    
+    .summary-card p {
+        color: var(--slate-600);
+        line-height: 1.6;
+        margin: 0;
+    }
+    
+    /* Tips Card */
+    .tips-card {
+        background: var(--slate-100);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        border-left: 4px solid var(--slate-600);
+        margin-bottom: 2rem;
+    }
+    
+    .tips-card h5 {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--slate-700);
+        margin: 0 0 1rem 0;
+    }
+    
+    .tips-card h5 i {
+        color: var(--slate-600);
+    }
+    
+    .tips-card ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .tips-card li {
+        padding: 0.5rem 0;
+        color: var(--slate-700);
+        font-size: 0.875rem;
+    }
+    
+    .tips-card li i {
+        color: var(--slate-600);
+        margin-right: 0.5rem;
+    }
+    
+    /* Error State */
+    .error-message {
+        background: var(--danger-50);
+        border: 1px solid var(--danger-200);
+        border-radius: var(--radius-md);
+        padding: 1rem;
+        color: var(--danger-500);
+        margin-bottom: 1rem;
+        display: none;
+    }
+    
+    .error-message.active {
+        display: block;
+    }
+    
+    /* Analyze Again Button */
+    .analyze-again-btn {
+        background: var(--slate-800);
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: var(--radius-md);
+        font-weight: 500;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+    
+    .analyze-again-btn:hover {
+        background: var(--slate-900);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1><i class="bi bi-telephone-inbound me-2"></i> Analyze Call Recording</h1>
+        <a href="{{ url_for('index') }}" class="btn-back">
+            <i class="bi bi-arrow-left me-1"></i> Back to Home
+        </a>
+    </div>
+    
+    <!-- Upload Section -->
+    <div class="upload-section" id="uploadSection">
+        <h3><i class="bi bi-cloud-upload me-2"></i> Upload Call Recording</h3>
+        
+        <div class="error-message" id="errorMessage"></div>
+        
+        <form id="uploadForm" enctype="multipart/form-data">
+            <div class="upload-zone" id="uploadZone">
+                <i class="bi bi-file-earmark-music"></i>
+                <p>Drag and drop your call recording here</p>
+                <p>or click to browse</p>
+                <p class="file-types">Supported formats: MP4, MP3, WAV, M4A, WebM, OGG, FLAC (max 100MB)</p>
+                <input type="file" id="audioFile" name="audio_file" accept=".mp4,.mp3,.wav,.m4a,.webm,.ogg,.flac" hidden>
+            </div>
+            
+            <div class="selected-file" id="selectedFile" style="display: none;">
+                <i class="bi bi-file-earmark-music"></i>
+                <div class="file-info">
+                    <div class="file-name" id="fileName"></div>
+                    <div class="file-size" id="fileSize"></div>
+                </div>
+                <button type="button" class="remove-file" id="removeFile">
+                    <i class="bi bi-x-circle"></i>
+                </button>
+            </div>
+            
+            <div class="context-input">
+                <label for="context">Call Context (Optional)</label>
+                <textarea id="context" name="context" rows="3" 
+                    placeholder="E.g., This is a call to ABC Company HR regarding campus placement. The caller is from CCET."></textarea>
+                <div class="hint">Providing context helps generate more relevant analysis</div>
+            </div>
+            
+            <button type="submit" class="analyze-btn" id="analyzeBtn" disabled>
+                <i class="bi bi-graph-up me-2"></i> Analyze Call
+            </button>
+        </form>
+    </div>
+    
+    <!-- Loading Section -->
+    <div class="upload-section loading-section" id="loadingSection">
+        <div class="spinner"></div>
+        <h4>Analyzing Your Call Recording</h4>
+        <p>This may take a few minutes depending on the call length</p>
+        
+        <div class="loading-steps">
+            <div class="loading-step" id="step1">
+                <i class="bi bi-cloud-upload"></i>
+                <span>Uploading audio file...</span>
+            </div>
+            <div class="loading-step" id="step2">
+                <i class="bi bi-soundwave"></i>
+                <span>Transcribing conversation...</span>
+            </div>
+            <div class="loading-step" id="step3">
+                <i class="bi bi-people"></i>
+                <span>Identifying speakers...</span>
+            </div>
+            <div class="loading-step" id="step4">
+                <i class="bi bi-graph-up-arrow"></i>
+                <span>Analyzing call quality...</span>
+            </div>
+            <div class="loading-step" id="step5">
+                <i class="bi bi-file-text"></i>
+                <span>Generating feedback...</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Results Section -->
+    <div class="results-section" id="resultsSection">
+        <!-- Overall Rating -->
+        <div class="rating-card">
+            <h4>Overall Call Performance</h4>
+            <div class="rating-score">
+                <span id="ratingScore">0</span><span>/10</span>
+            </div>
+            <div class="rating-label" id="ratingLabel">Analyzing...</div>
+            <div class="outcome-badge" id="outcomeBadge">
+                <i class="bi bi-flag me-1"></i>
+                <span id="outcomeText">Pending</span>
+            </div>
+        </div>
+        
+        <!-- Analysis Grid -->
+        <div class="analysis-grid">
+            <!-- What Went Well -->
+            <div class="analysis-card">
+                <h5><i class="bi bi-check-circle"></i> What Went Well</h5>
+                <ul id="wentWellList">
+                    <!-- Populated by JS -->
+                </ul>
+            </div>
+            
+            <!-- Areas for Improvement -->
+            <div class="analysis-card">
+                <h5><i class="bi bi-exclamation-triangle"></i> Areas for Improvement</h5>
+                <ul id="improvementList">
+                    <!-- Populated by JS -->
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Skills Assessment -->
+        <div class="skills-card">
+            <h5><i class="bi bi-bar-chart"></i> Skills Assessment</h5>
+            <div class="skills-grid" id="skillsGrid">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+        
+        <!-- Summary -->
+        <div class="summary-card">
+            <h5><i class="bi bi-file-text"></i> Call Summary</h5>
+            <p id="summaryText"></p>
+        </div>
+        
+        <!-- Actionable Tips -->
+        <div class="tips-card">
+            <h5><i class="bi bi-lightbulb"></i> Actionable Tips for Next Call</h5>
+            <ul id="tipsList">
+                <!-- Populated by JS -->
+            </ul>
+        </div>
+        
+        <!-- Transcript (Collapsible) -->
+        <div class="transcript-card">
+            <h5 id="transcriptToggle">
+                <i class="bi bi-chat-text"></i> Full Transcript
+                <i class="bi bi-chevron-up toggle-icon"></i>
+            </h5>
+            <div class="transcript-content expanded" id="transcriptContent">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+        
+        <button class="analyze-again-btn" id="analyzeAgainBtn">
+            <i class="bi bi-arrow-repeat"></i> Analyze Another Call
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadZone = document.getElementById('uploadZone');
+    const audioFileInput = document.getElementById('audioFile');
+    const selectedFile = document.getElementById('selectedFile');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+    const removeFile = document.getElementById('removeFile');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const uploadForm = document.getElementById('uploadForm');
+    const uploadSection = document.getElementById('uploadSection');
+    const loadingSection = document.getElementById('loadingSection');
+    const resultsSection = document.getElementById('resultsSection');
+    const errorMessage = document.getElementById('errorMessage');
+    const transcriptToggle = document.getElementById('transcriptToggle');
+    const transcriptContent = document.getElementById('transcriptContent');
+    const analyzeAgainBtn = document.getElementById('analyzeAgainBtn');
+    
+    let selectedAudioFile = null;
+    
+    // Format file size
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+    
+    // Handle file selection
+    function handleFileSelection(file) {
+        if (!file) return;
+        
+        const allowedTypes = ['audio/mp3', 'audio/mpeg', 'audio/wav', 'audio/mp4', 'video/mp4', 
+                              'audio/m4a', 'audio/x-m4a', 'audio/webm', 'audio/ogg', 'audio/flac'];
+        const allowedExtensions = ['mp3', 'wav', 'mp4', 'm4a', 'webm', 'ogg', 'flac'];
+        const ext = file.name.split('.').pop().toLowerCase();
+        
+        if (!allowedExtensions.includes(ext)) {
+            showError('Invalid file type. Please upload an audio/video file.');
+            return;
+        }
+        
+        if (file.size > 100 * 1024 * 1024) {
+            showError('File is too large. Maximum size is 100MB.');
+            return;
+        }
+        
+        selectedAudioFile = file;
+        fileName.textContent = file.name;
+        fileSize.textContent = formatFileSize(file.size);
+        uploadZone.style.display = 'none';
+        selectedFile.style.display = 'flex';
+        analyzeBtn.disabled = false;
+        hideError();
+    }
+    
+    // Upload zone click
+    uploadZone.addEventListener('click', () => audioFileInput.click());
+    
+    // File input change
+    audioFileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleFileSelection(e.target.files[0]);
+        }
+    });
+    
+    // Drag and drop
+    uploadZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadZone.classList.add('dragover');
+    });
+    
+    uploadZone.addEventListener('dragleave', () => {
+        uploadZone.classList.remove('dragover');
+    });
+    
+    uploadZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove('dragover');
+        if (e.dataTransfer.files.length > 0) {
+            handleFileSelection(e.dataTransfer.files[0]);
+        }
+    });
+    
+    // Remove file
+    removeFile.addEventListener('click', () => {
+        selectedAudioFile = null;
+        audioFileInput.value = '';
+        uploadZone.style.display = 'block';
+        selectedFile.style.display = 'none';
+        analyzeBtn.disabled = true;
+    });
+    
+    // Show/hide error
+    function showError(message) {
+        errorMessage.textContent = message;
+        errorMessage.classList.add('active');
+    }
+    
+    function hideError() {
+        errorMessage.classList.remove('active');
+    }
+    
+    // Animate loading steps
+    function animateLoadingSteps() {
+        const steps = ['step1', 'step2', 'step3', 'step4', 'step5'];
+        let currentStep = 0;
+        
+        const interval = setInterval(() => {
+            if (currentStep > 0) {
+                document.getElementById(steps[currentStep - 1]).classList.remove('active');
+                document.getElementById(steps[currentStep - 1]).classList.add('done');
+                document.getElementById(steps[currentStep - 1]).querySelector('i').className = 'bi bi-check-circle';
+            }
+            
+            if (currentStep < steps.length) {
+                document.getElementById(steps[currentStep]).classList.add('active');
+                currentStep++;
+            } else {
+                clearInterval(interval);
+            }
+        }, 2000);
+        
+        return interval;
+    }
+    
+    // Reset loading steps
+    function resetLoadingSteps() {
+        ['step1', 'step2', 'step3', 'step4', 'step5'].forEach((stepId, idx) => {
+            const step = document.getElementById(stepId);
+            step.classList.remove('active', 'done');
+            const icons = ['bi-cloud-upload', 'bi-soundwave', 'bi-people', 'bi-graph-up-arrow', 'bi-file-text'];
+            step.querySelector('i').className = 'bi ' + icons[idx];
+        });
+    }
+    
+    // Form submission
+    uploadForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        if (!selectedAudioFile) {
+            showError('Please select an audio file.');
+            return;
+        }
+        
+        // Show loading
+        uploadSection.style.display = 'none';
+        loadingSection.classList.add('active');
+        resultsSection.classList.remove('active');
+        
+        const loadingInterval = animateLoadingSteps();
+        
+        // Prepare form data
+        const formData = new FormData();
+        formData.append('audio_file', selectedAudioFile);
+        formData.append('context', document.getElementById('context').value);
+        
+        try {
+            const response = await fetch('/api/analyze-call', {
+                method: 'POST',
+                body: formData
+            });
+            
+            clearInterval(loadingInterval);
+            const data = await response.json();
+            
+            if (data.success) {
+                displayResults(data.data);
+            } else {
+                loadingSection.classList.remove('active');
+                uploadSection.style.display = 'block';
+                resetLoadingSteps();
+                showError(data.error || 'Failed to analyze call. Please try again.');
+            }
+        } catch (error) {
+            clearInterval(loadingInterval);
+            loadingSection.classList.remove('active');
+            uploadSection.style.display = 'block';
+            resetLoadingSteps();
+            showError('Network error. Please check your connection and try again.');
+        }
+    });
+    
+    // Display results
+    function displayResults(data) {
+        // Hide all other sections, show results
+        loadingSection.classList.remove('active');
+        uploadSection.style.display = 'none';
+        resultsSection.classList.add('active');
+        hideError();  // Clear any error messages
+        
+        const analysis = data.analysis || {};
+        
+        // Overall rating
+        const rating = analysis.overall_rating || 0;
+        document.getElementById('ratingScore').textContent = rating;
+        
+        let ratingLabel = 'Needs Improvement';
+        if (rating >= 9) ratingLabel = 'Excellent';
+        else if (rating >= 7) ratingLabel = 'Good';
+        else if (rating >= 5) ratingLabel = 'Fair';
+        document.getElementById('ratingLabel').textContent = ratingLabel;
+        
+        // Outcome
+        const outcome = analysis.call_outcome || 'unclear';
+        const outcomeLabels = {
+            'successful': 'Successful Call',
+            'partially_successful': 'Partially Successful',
+            'unsuccessful': 'Needs Follow-up',
+            'unclear': 'Outcome Unclear'
+        };
+        document.getElementById('outcomeText').textContent = outcomeLabels[outcome] || outcome;
+        
+        // What went well
+        const wentWellList = document.getElementById('wentWellList');
+        wentWellList.innerHTML = '';
+        (analysis.what_went_well || []).forEach(item => {
+            const li = document.createElement('li');
+            li.className = 'success-item';
+            li.innerHTML = `<i class="bi bi-check-lg"></i> ${item}`;
+            wentWellList.appendChild(li);
+        });
+        
+        // Areas for improvement
+        const improvementList = document.getElementById('improvementList');
+        improvementList.innerHTML = '';
+        (analysis.areas_for_improvement || []).forEach(item => {
+            const li = document.createElement('li');
+            li.className = 'improvement-item';
+            
+            if (typeof item === 'object') {
+                li.innerHTML = `
+                    <div class="issue"><i class="bi bi-exclamation-circle me-1"></i>${item.issue || item}</div>
+                    ${item.suggestion ? `<div class="suggestion">→ ${item.suggestion}</div>` : ''}
+                    ${item.example ? `<div class="example">"${item.example}"</div>` : ''}
+                `;
+            } else {
+                li.innerHTML = `<i class="bi bi-arrow-right me-1"></i>${item}`;
+            }
+            improvementList.appendChild(li);
+        });
+        
+        // Skills assessment
+        const skillsGrid = document.getElementById('skillsGrid');
+        skillsGrid.innerHTML = '';
+        
+        const skills = [
+            { name: 'Objection Handling', key: 'objection_handling' },
+            { name: 'Rapport Building', key: 'rapport_building' },
+            { name: 'Professionalism', key: 'professionalism' },
+            { name: 'Persuasion', key: 'persuasion_effectiveness' }
+        ];
+        
+        skills.forEach(skill => {
+            const scoreData = analysis[skill.key];
+            let score = 0;
+            
+            if (typeof scoreData === 'object' && scoreData !== null) {
+                // Handle nested score or handle objection_handling specially
+                if (scoreData.score !== undefined) {
+                    score = scoreData.score;
+                } else if (scoreData.handling_quality) {
+                    // Convert handling_quality text to score
+                    const qualityScores = {
+                        'excellent': 10,
+                        'good': 8,
+                        'fair': 5,
+                        'poor': 3,
+                        'no_objections': 7  // Neutral score if no objections were raised
+                    };
+                    score = qualityScores[scoreData.handling_quality] || 5;
+                }
+            } else if (typeof scoreData === 'number') {
+                score = scoreData;
+            }
+            
+            const percentage = score * 10;
+            let fillClass = 'poor';
+            if (score >= 8) fillClass = 'excellent';
+            else if (score >= 6) fillClass = 'good';
+            else if (score >= 4) fillClass = 'fair';
+            
+            const skillItem = document.createElement('div');
+            skillItem.className = 'skill-item';
+            skillItem.innerHTML = `
+                <div class="skill-name">${skill.name}</div>
+                <div class="skill-meter">
+                    <div class="fill ${fillClass}" style="width: ${percentage}%"></div>
+                </div>
+                <div class="skill-score">${score}/10</div>
+            `;
+            skillsGrid.appendChild(skillItem);
+        });
+        
+        // Summary
+        document.getElementById('summaryText').textContent = analysis.summary || 'No summary available.';
+        
+        // Actionable tips
+        const tipsList = document.getElementById('tipsList');
+        tipsList.innerHTML = '';
+        (analysis.actionable_tips || []).forEach(tip => {
+            const li = document.createElement('li');
+            li.innerHTML = `<i class="bi bi-lightbulb"></i> ${tip}`;
+            tipsList.appendChild(li);
+        });
+        
+        // Transcript - use utterances array
+        transcriptContent.innerHTML = '';
+        const utterances = data.utterances || [];
+        
+        if (utterances.length === 0) {
+            // Show plain transcript if no utterances
+            const plainTranscript = data.transcript || 'No transcript available.';
+            const div = document.createElement('div');
+            div.className = 'transcript-line speaker-a';
+            div.innerHTML = `<div class="text">${plainTranscript}</div>`;
+            transcriptContent.appendChild(div);
+        } else {
+            utterances.forEach(utterance => {
+                const div = document.createElement('div');
+                const speakerClass = utterance.speaker === 'A' ? 'speaker-a' : 'speaker-b';
+                const speakerLabel = utterance.speaker === 'A' ? 'Speaker A (Caller)' : 'Speaker B (HR)';
+                div.className = `transcript-line ${speakerClass}`;
+                div.innerHTML = `
+                    <div class="speaker">${speakerLabel}</div>
+                    <div class="text">${utterance.text}</div>
+                `;
+                transcriptContent.appendChild(div);
+            });
+        }
+    }
+    
+    // Toggle transcript
+    transcriptToggle.addEventListener('click', () => {
+        transcriptContent.classList.toggle('expanded');
+        const icon = transcriptToggle.querySelector('.toggle-icon');
+        if (transcriptContent.classList.contains('expanded')) {
+            icon.className = 'bi bi-chevron-up toggle-icon';
+        } else {
+            icon.className = 'bi bi-chevron-down toggle-icon';
+        }
+    });
+    
+    // Analyze again
+    analyzeAgainBtn.addEventListener('click', () => {
+        resultsSection.classList.remove('active');
+        uploadSection.style.display = 'block';
+        selectedAudioFile = null;
+        audioFileInput.value = '';
+        uploadZone.style.display = 'block';
+        selectedFile.style.display = 'none';
+        analyzeBtn.disabled = true;
+        document.getElementById('context').value = '';
+        resetLoadingSteps();
+        hideError();
+        // Reset transcript to expanded state
+        transcriptContent.classList.add('expanded');
+        transcriptToggle.querySelector('.toggle-icon').className = 'bi bi-chevron-up toggle-icon';
+    });
+});
+</script>
+{% endblock %}

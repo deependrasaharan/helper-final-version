@@ -1,0 +1,729 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis Results - TnC Helper{% endblock %}
+
+{% block extra_css %}
+<style>
+    .results-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 2rem 1rem;
+    }
+    
+    /* Header Section */
+    .results-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    
+    .results-header h1 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--slate-700);
+        margin-bottom: 0.5rem;
+    }
+    
+    /* Verdict Card */
+    .verdict-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+        box-shadow: var(--shadow-lg);
+        text-align: center;
+        border: 1px solid var(--slate-200);
+    }
+    
+    .verdict-badge {
+        display: inline-block;
+        padding: 0.5rem 1.5rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.875rem;
+        letter-spacing: 0.5px;
+        margin-bottom: 1rem;
+    }
+    
+    .verdict-badge.detected {
+        background: var(--slate-200);
+        color: var(--slate-800);
+    }
+    
+    .verdict-badge.possible {
+        background: var(--slate-200);
+        color: var(--slate-700);
+    }
+    
+    .verdict-badge.clear {
+        background: var(--slate-200);
+        color: var(--slate-700);
+    }
+    
+    .match-percentage {
+        font-size: 3rem;
+        font-weight: 700;
+        color: var(--slate-800);
+        line-height: 1;
+        margin-bottom: 0.25rem;
+    }
+    
+    .match-label {
+        color: var(--slate-500);
+        font-size: 0.875rem;
+    }
+    
+    .verdict-summary {
+        margin-top: 1.5rem;
+        padding: 1rem;
+        background: var(--slate-50);
+        border-radius: var(--radius-md);
+        color: var(--slate-700);
+        font-size: 0.9375rem;
+        line-height: 1.6;
+    }
+    
+    /* Stats Row */
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: var(--radius-md);
+        padding: 1.25rem;
+        text-align: center;
+        box-shadow: var(--shadow-md);
+        border: 1px solid var(--slate-200);
+    }
+    
+    .stat-value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--slate-700);
+    }
+    
+    .stat-label {
+        font-size: 0.8125rem;
+        color: var(--slate-500);
+        margin-top: 0.25rem;
+    }
+    
+    /* Section Card */
+    .section-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        margin-bottom: 1.5rem;
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+        border: 1px solid var(--slate-200);
+    }
+    
+    .section-header {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--slate-100);
+        font-weight: 600;
+        color: var(--slate-700);
+        font-size: 0.9375rem;
+    }
+    
+    .section-body {
+        padding: 0;
+    }
+    
+    /* File Analysis Table */
+    .file-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .file-table th {
+        text-align: left;
+        padding: 0.875rem 1.5rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--slate-500);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        background: var(--slate-50);
+        border-bottom: 1px solid var(--slate-200);
+    }
+    
+    .file-table td {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--slate-100);
+        font-size: 0.9375rem;
+        color: var(--slate-700);
+    }
+    
+    .file-table tr:last-child td {
+        border-bottom: none;
+    }
+    
+    .file-name {
+        font-weight: 500;
+        color: var(--slate-800);
+    }
+    
+    .status-pill {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 500;
+    }
+    
+    .status-pill.unique {
+        background: var(--slate-200);
+        color: var(--slate-700);
+    }
+    
+    .status-pill.low {
+        background: var(--slate-200);
+        color: var(--slate-600);
+    }
+    
+    .status-pill.medium {
+        background: var(--slate-300);
+        color: var(--slate-700);
+    }
+    
+    .status-pill.high {
+        background: var(--slate-400);
+        color: var(--slate-800);
+    }
+    
+    /* Progress Bar */
+    .similarity-bar {
+        width: 120px;
+        height: 6px;
+        background: var(--slate-200);
+        border-radius: 3px;
+        overflow: hidden;
+    }
+    
+    .similarity-bar-fill {
+        height: 100%;
+        border-radius: 3px;
+        transition: width 0.3s ease;
+    }
+    
+    .similarity-bar-fill.low { background: var(--slate-400); }
+    .similarity-bar-fill.medium { background: var(--slate-600); }
+    .similarity-bar-fill.high { background: var(--slate-800); }
+    
+    .similarity-text {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--slate-700);
+        margin-left: 0.5rem;
+    }
+    
+    .file-details {
+        font-size: 0.8125rem;
+        color: var(--slate-500);
+    }
+    
+    /* Two Column Layout */
+    .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+    }
+    
+    /* Pair List */
+    .pair-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.875rem 1.5rem;
+        border-bottom: 1px solid var(--slate-100);
+    }
+    
+    .pair-item:last-child {
+        border-bottom: none;
+    }
+    
+    .pair-files {
+        font-size: 0.875rem;
+        color: var(--slate-700);
+    }
+    
+    .pair-files span {
+        background: var(--slate-100);
+        padding: 0.25rem 0.5rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.8125rem;
+    }
+    
+    .pair-percentage {
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+    
+    .pair-percentage.high { color: var(--slate-800); }
+    .pair-percentage.medium { color: var(--slate-700); }
+    .pair-percentage.low { color: var(--slate-600); }
+    
+    /* Matches Section */
+    .matches-toggle {
+        padding: 1rem 1.5rem;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: background 0.2s;
+    }
+    
+    .matches-toggle:hover {
+        background: var(--slate-50);
+    }
+    
+    .match-item {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--slate-100);
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 1rem;
+        align-items: center;
+    }
+    
+    .match-item:last-child {
+        border-bottom: none;
+    }
+    
+    .match-record {
+        font-size: 0.8125rem;
+    }
+    
+    .match-record .file-tag {
+        font-size: 0.6875rem;
+        color: var(--slate-500);
+        margin-bottom: 0.25rem;
+    }
+    
+    .match-record .name {
+        font-weight: 500;
+        color: var(--slate-800);
+    }
+    
+    .match-record .contact {
+        color: var(--slate-500);
+        font-size: 0.75rem;
+    }
+    
+    .match-score {
+        background: var(--slate-100);
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.8125rem;
+        color: var(--slate-700);
+    }
+    
+    .match-score.high { background: var(--slate-300); color: var(--slate-800); }
+    .match-score.medium { background: var(--slate-200); color: var(--slate-700); }
+    
+    /* File relations list */
+    .file-relations {
+        font-size: 0.8125rem;
+        color: var(--slate-600);
+    }
+    
+    .file-relations .relation-item {
+        display: inline-block;
+        margin-right: 0.75rem;
+        margin-bottom: 0.25rem;
+    }
+    
+    .file-relations .relation-pct {
+        font-weight: 600;
+    }
+    
+    .file-relations .relation-pct.high { color: var(--slate-800); }
+    .file-relations .relation-pct.medium { color: var(--slate-700); }
+    .file-relations .relation-pct.low { color: var(--slate-600); }
+    
+    /* Actions */
+    .actions {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+    
+    .btn {
+        padding: 0.875rem 1.75rem;
+        border-radius: var(--radius-md);
+        font-weight: 500;
+        font-size: 0.9375rem;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    
+    .btn-primary {
+        background: var(--slate-800);
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        background: var(--slate-900);
+        color: white;
+    }
+    
+    .btn-outline {
+        background: white;
+        color: var(--slate-700);
+        border: 1px solid var(--slate-300);
+    }
+    
+    .btn-outline:hover {
+        background: var(--slate-50);
+        color: var(--slate-700);
+    }
+    
+    .btn-success {
+        background: var(--gradient-primary);
+        color: white;
+        border: none;
+    }
+    
+    .btn-success:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        color: white;
+    }
+    
+    .btn-success:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .stats-row {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .two-col {
+            grid-template-columns: 1fr;
+        }
+        .match-item {
+            grid-template-columns: 1fr;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="results-container">
+    <!-- Header -->
+    <div class="results-header">
+        <h1>Plagiarism Analysis Results</h1>
+    </div>
+    
+    <!-- Main Verdict -->
+    <div class="verdict-card">
+        {% if analysis.plagiarism_detected %}
+            {% if analysis.verdict == 'PLAGIARISM DETECTED' %}
+            <div class="verdict-badge detected">PLAGIARISM DETECTED</div>
+            {% else %}
+            <div class="verdict-badge possible">POSSIBLE PLAGIARISM</div>
+            {% endif %}
+        {% else %}
+        <div class="verdict-badge clear">NO PLAGIARISM DETECTED</div>
+        {% endif %}
+        
+        <div class="match-percentage">{{ analysis.overall_match_percentage or 0 }}%</div>
+        <div class="match-label">Overall Match Rate</div>
+        
+        {% if analysis.summary %}
+        <div class="verdict-summary">{{ analysis.summary }}</div>
+        {% endif %}
+    </div>
+    
+    <!-- Stats -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-value">{{ report.total_files }}</div>
+            <div class="stat-label">Files Analyzed</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ report.total_records_analyzed }}</div>
+            <div class="stat-label">Total Records</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ report.total_matches_found }}</div>
+            <div class="stat-label">Matches Found</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ report.critical_matches }}</div>
+            <div class="stat-label">High Confidence</div>
+        </div>
+    </div>
+    
+    <!-- File Analysis -->
+    <div class="section-card">
+        <div class="section-header">File Analysis</div>
+        <div class="section-body">
+            <table class="file-table">
+                <thead>
+                    <tr>
+                        <th>File</th>
+                        <th>Status</th>
+                        <th>Similarity with Other Files</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if analysis.file_breakdown %}
+                        {% for filename, info in analysis.file_breakdown.items() %}
+                        <tr>
+                            <td><span class="file-name">{{ filename }}</span></td>
+                            <td>
+                                <span class="status-pill {{ info.status }}">
+                                    {% if info.status == 'unique' %}Unique
+                                    {% elif info.status == 'low' %}Low
+                                    {% elif info.status == 'medium' %}Medium
+                                    {% else %}High{% endif %}
+                                </span>
+                            </td>
+                            <td>
+                                {% if info.status == 'unique' %}
+                                <span class="file-details">All entries are unique - no matches with other files</span>
+                                {% elif info.relations %}
+                                <div class="file-relations">
+                                    {% for rel in info.relations %}
+                                    <span class="relation-item">
+                                        <span class="relation-pct {% if rel.percentage >= 50 %}high{% elif rel.percentage >= 20 %}medium{% else %}low{% endif %}">{{ rel.percentage | round(1) }}%</span>
+                                        with {{ rel.other_file }}
+                                    </span>
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                <span class="file-details">{{ info.details }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        {% for file in file_stats %}
+                        <tr>
+                            <td><span class="file-name">{{ file.filename }}</span></td>
+                            <td><span class="status-pill unique">Unique</span></td>
+                            <td><span class="file-details">All entries are unique - no matches with other files</span></td>
+                        </tr>
+                        {% endfor %}
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Database Info Bar -->
+    <div style="background: linear-gradient(135deg, #1e293b 0%, #334155 100%); color: white; padding: 1rem 1.5rem; border-radius: 8px; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <i class="bi bi-database me-2"></i>
+            <strong>{{ analysis.db_count }}</strong> contacts currently in database
+        </div>
+        <a href="/database" style="color: white; text-decoration: none; font-size: 0.875rem;">
+            View All <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+    
+    <!-- Two Column: Pairs and Stats -->
+    <div class="two-col">
+        <!-- Plagiarised File Pairs -->
+        {% if report.file_summaries %}
+        <div class="section-card">
+            <div class="section-header">Plagiarised File Pairs</div>
+            <div class="section-body">
+                {% for summary in report.file_summaries %}
+                {% if summary.total_matches > 0 %}
+                <div class="pair-item">
+                    <div class="pair-files">
+                        <span>{{ summary.file1 }}</span>
+                        <span style="margin: 0 0.5rem; color: #cbd5e0;">↔</span>
+                        <span>{{ summary.file2 }}</span>
+                    </div>
+                    <div class="pair-percentage {% if summary.plagiarism_percentage >= 50 %}high{% elif summary.plagiarism_percentage >= 20 %}medium{% else %}low{% endif %}">
+                        {{ summary.plagiarism_percentage }}%
+                    </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- File Stats -->
+        <div class="section-card">
+            <div class="section-header">File Statistics</div>
+            <div class="section-body">
+                <table class="file-table">
+                    <thead>
+                        <tr>
+                            <th>File</th>
+                            <th>Rows</th>
+                            <th>Valid</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for file in file_stats %}
+                        <tr>
+                            <td><span class="file-name">{{ file.filename }}</span></td>
+                            <td>{{ file.total_rows }}</td>
+                            <td>{{ file.valid_records }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Detailed Matches (Collapsible) -->
+    {% if report.matches %}
+    <div class="section-card">
+        <div class="matches-toggle" data-bs-toggle="collapse" data-bs-target="#matchesSection">
+            <span class="section-header" style="border: none; padding: 0;">
+                Detailed Matches ({{ report.matches | length }})
+            </span>
+            <i class="bi bi-chevron-down"></i>
+        </div>
+        <div id="matchesSection" class="collapse">
+            <div class="section-body" style="border-top: 1px solid var(--gray-100); max-height: 600px; overflow-y: auto;">
+                {% for match in report.matches %}
+                <div class="match-item">
+                    <div class="match-record">
+                        <div class="file-tag">{{ match.file1 }} · Row {{ match.row1 }}</div>
+                        <div class="name">{{ match.record1.hr_name or 'N/A' }}</div>
+                        <div class="contact">{{ match.record1.email or '' }} {{ match.record1.phone or '' }}</div>
+                    </div>
+                    <div class="match-score {% if match.match_score >= 0.7 %}high{% elif match.match_score >= 0.5 %}medium{% endif %}">
+                        {{ (match.match_score * 100) | int }}%
+                    </div>
+                    <div class="match-record" style="text-align: right;">
+                        <div class="file-tag">{{ match.file2 }} · Row {{ match.row2 }}</div>
+                        <div class="name">{{ match.record2.hr_name or 'N/A' }}</div>
+                        <div class="contact">{{ match.record2.email or '' }} {{ match.record2.phone or '' }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Actions -->
+    <div class="actions">
+        <a href="/" class="btn btn-primary">Analyze More Files</a>
+        <button onclick="saveToDatabase('{{ session_id }}')" class="btn btn-success" id="saveBtn">
+            <i class="bi bi-database-add me-1"></i>Save Unique to Database
+        </button>
+        <a href="/database" class="btn btn-outline">
+            <i class="bi bi-table me-1"></i>View Database
+        </a>
+    </div>
+    
+    <!-- Storage Result Modal -->
+    <div class="modal fade" id="storageModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 12px; border: none;">
+                <div class="modal-header" style="border: none; padding: 1.5rem 1.5rem 0.5rem;">
+                    <h5 class="modal-title" id="storageModalTitle">
+                        <i class="bi bi-database-check me-2"></i>Database Update
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="storageModalBody" style="padding: 1rem 1.5rem 1.5rem;">
+                    <!-- Content filled by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    async function saveToDatabase(sessionId) {
+        const btn = document.getElementById('saveBtn');
+        const originalText = btn.innerHTML;
+        
+        // Disable button and show loading
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Saving...';
+        
+        try {
+            const response = await fetch(`/api/save-to-database/${sessionId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showStorageResult(data);
+            } else {
+                showStorageError(data.error || 'Failed to save entries');
+            }
+        } catch (error) {
+            showStorageError('Network error. Please try again.');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+    }
+    
+    function showStorageResult(data) {
+        const body = document.getElementById('storageModalBody');
+        body.innerHTML = `
+            <div style="text-align: center;">
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
+                    <div style="background: #f0f4f8; padding: 1rem; border-radius: 8px;">
+                        <div style="font-size: 1.75rem; font-weight: 700; color: #2d3748;">${data.unique_identified}</div>
+                        <div style="font-size: 0.8125rem; color: #718096;">Unique Identified</div>
+                    </div>
+                    <div style="background: #c6f6d5; padding: 1rem; border-radius: 8px;">
+                        <div style="font-size: 1.75rem; font-weight: 700; color: #276749;">${data.newly_added}</div>
+                        <div style="font-size: 0.8125rem; color: #276749;">Newly Added</div>
+                    </div>
+                    <div style="background: #fefcbf; padding: 1rem; border-radius: 8px;">
+                        <div style="font-size: 1.75rem; font-weight: 700; color: #975a16;">${data.already_existed}</div>
+                        <div style="font-size: 0.8125rem; color: #975a16;">Already Existed</div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 1rem; border-radius: 8px; color: white;">
+                        <div style="font-size: 1.75rem; font-weight: 700;">${data.total_in_database}</div>
+                        <div style="font-size: 0.8125rem; opacity: 0.9;">Total in Database</div>
+                    </div>
+                </div>
+                <a href="/database" class="btn btn-primary" style="width: 100%;">
+                    <i class="bi bi-table me-1"></i>View Database
+                </a>
+            </div>
+        `;
+        
+        const modal = new bootstrap.Modal(document.getElementById('storageModal'));
+        modal.show();
+    }
+    
+    function showStorageError(error) {
+        const body = document.getElementById('storageModalBody');
+        body.innerHTML = `
+            <div style="text-align: center;">
+                <div style="background: #fed7d7; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem;">
+                    <i class="bi bi-exclamation-triangle" style="font-size: 2rem; color: #c53030;"></i>
+                    <p style="margin: 0.75rem 0 0; color: #c53030;">${error}</p>
+                </div>
+            </div>
+        `;
+        
+        const modal = new bootstrap.Modal(document.getElementById('storageModal'));
+        modal.show();
+    }
+</script>
+{% endblock %}
+
+

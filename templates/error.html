@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Error - TnC Helper{% endblock %}
+
+{% block extra_css %}
+<style>
+    .error-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 60vh;
+        padding: 2rem;
+    }
+    
+    .error-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        padding: 3rem;
+        text-align: center;
+        max-width: 500px;
+        border: 1px solid var(--slate-200);
+    }
+    
+    .error-icon {
+        font-size: 5rem;
+        color: var(--slate-600);
+        margin-bottom: 1.5rem;
+    }
+    
+    .error-card h2 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--slate-700);
+        margin-bottom: 0.75rem;
+    }
+    
+    .error-card p {
+        color: var(--slate-500);
+        margin-bottom: 1.5rem;
+    }
+    
+    .error-card .btn-home {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: var(--gradient-primary);
+        color: white;
+        padding: 0.875rem 1.75rem;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    
+    .error-card .btn-home:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="error-container">
+    <div class="error-card">
+        <i class="bi bi-exclamation-triangle error-icon"></i>
+        <h2>Something Went Wrong</h2>
+        <p>{{ error or 'An unexpected error occurred.' }}</p>
+        <a href="/" class="btn-home">
+            <i class="bi bi-arrow-left-circle"></i>Go Back Home
+        </a>
+    </div>
+</div>
+{% endblock %}
